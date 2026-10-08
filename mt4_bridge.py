@@ -5,11 +5,12 @@ Communicates with the RebelGOAT_Bridge.mq4 EA running locally on MT4.
 - Writes commands to commands.csv (OPEN/CLOSE)
 - Reads account_state.csv to get live equity/balance for GOAT rules
 
-Set MT4_FILES_DIR in your environment to the path of your MT4's MQL4/Files folder.
-Example (Wine on Linux): ~/.wine/drive_c/Program Files (x86)/MetaTrader 4/MQL4/Files/
+Optionally set MT4_FILES_DIR in your environment to override auto-detection.
+Example (Wine on Linux): export MT4_FILES_DIR="$HOME/.wine/drive_c/Program Files (x86)/MetaTrader 4/MQL4/Files"
 """
 
 import os
+import glob
 import json
 import time
 import uuid
@@ -17,16 +18,61 @@ from datetime import datetime, timezone, timedelta
 
 IST = timezone(timedelta(hours=5, minutes=30))
 
+
+# ── Auto-detect Wine MT4 Files directory ─────────────────────────────────
+def _find_wine_mt4_files_dir():
+    """Search common Wine paths for MT4's MQL4/Files directory."""
+    home = os.path.expanduser("~")
+    patterns = [
+        # Standard Wine MT4 install
+        os.path.join(home, ".wine/drive_c/Program Files (x86)/MetaTrader 4/MQL4/Files"),
+        os.path.join(home, ".wine/drive_c/Program Files/MetaTrader 4/MQL4/Files"),
+        # Broker-named installs (e.g. ICMarkets MT4, Pepperstone MT4)
+        os.path.join(home, ".wine/drive_c/Program Files (x86)/*/MQL4/Files"),
+        os.path.join(home, ".wine/drive_c/Program Files/*/MQL4/Files"),
+        # Terminal data folder (AppData equivalent in Wine)
+        os.path.join(home, ".wine/drive_c/users/*/AppData/Roaming/MetaQuotes/Terminal/*/MQL4/Files"),
+        os.path.join(home, ".wine/drive_c/users/*/Application Data/MetaQuotes/Terminal/*/MQL4/Files"),
+    ]
+    for pattern in patterns:
+        matches = glob.glob(pattern)
+        if matches:
+            return matches[0]
+    return None
+
+
+def _resolve_mt4_files_dir():
+    # 1. Explicit env var always wins
+    env_dir = os.environ.get("MT4_FILES_DIR", "")
+    if env_dir and env_dir != ".":
+        print(f"[MT4 Bridge] Using MT4_FILES_DIR from environment: {env_dir}")
+        return env_dir
+    # 2. Try auto-detect (works on Oracle/Wine)
+    detected = _find_wine_mt4_files_dir()
+    if detected:
+        print(f"[MT4 Bridge] Auto-detected MT4 Files dir: {detected}")
+        return detected
+    # 3. Fallback to current directory (local dev)
+    print("[MT4 Bridge] WARNING: Could not find MT4 Files dir. "
+          "Falling back to current directory. "
+          "Set MT4_FILES_DIR env var if trades are not executing.")
+    return "."
+
+
 # ── Config ───────────────────────────────────────────────────────────────
-MT4_FILES_DIR = os.environ.get("MT4_FILES_DIR", ".")
+MT4_FILES_DIR = _resolve_mt4_files_dir()
 COMMAND_FILE = os.path.join(MT4_FILES_DIR, "commands.csv")
 STATE_FILE = os.path.join(MT4_FILES_DIR, "account_state.csv")
 DRY_RUN = os.environ.get("DRY_RUN", "false").lower() == "true"
 
+print(f"[MT4 Bridge] COMMAND_FILE : {COMMAND_FILE}")
+print(f"[MT4 Bridge] STATE_FILE   : {STATE_FILE}")
+print(f"[MT4 Bridge] DRY_RUN      : {DRY_RUN}")
+
 LOT_SIZE = 0.01
 
 # GOAT 2-Step rules
-STARTING_BALANCE = 2500.0
+STARTING_BALANCE = 5000.0
 DAILY_DRAWDOWN_PCT = 0.04
 MAX_DRAWDOWN_PCT = 0.10
 PHASE1_TARGET_PCT = 0.08
@@ -197,9 +243,17 @@ def update_daily_pl(state, pl_change):
 # ── Public Interface ─────────────────────────────────────────────────────
 
 def is_configured():
+    """True if the MT4 Files directory exists and account_state.csv is present (EA is running)."""
     if MT4_FILES_DIR == ".":
+        # Fallback path — only valid if account_state.csv was written locally
         return os.path.exists(STATE_FILE)
-    return os.path.exists(MT4_FILES_DIR)
+    if not os.path.isdir(MT4_FILES_DIR):
+        print(f"[MT4 Bridge] Files dir not found: {MT4_FILES_DIR}")
+        return False
+    if not os.path.exists(STATE_FILE):
+        print(f"[MT4 Bridge] account_state.csv missing — EA may not be running or attached to a chart.")
+        return False
+    return True
 
 
 def execute_open(symbol, direction):
@@ -312,20 +366,20 @@ def get_dashboard_text():
         return "█" * filled + "░" * (10 - filled)
 
     dashboard = f"""```text
-┌─────────────────────────────────────┐
-│  GOAT FUNDED — PHASE {phase} TRACKER     │
-├─────────────────────────────────────┤
-│  Starting Balance  :  ${STARTING_BALANCE:>10,.2f}   │
-│  Current Equity    :  ${equity:>10,.2f}   │
-│  Today's P/L       :  ${current_day_pl:>+10,.2f}   │
-│  Overall P/L       :  ${current_total_pl:>+10,.2f}   │
-├─────────────────────────────────────┤
-│  Daily Limit       :  ${-DAILY_LIMIT:>+10,.2f}   │  {bar(daily_pct)} {daily_pct:.0f}%
-│  Max Drawdown      :  ${-(STARTING_BALANCE * MAX_DRAWDOWN_PCT):>+10,.2f}   │  {bar(dd_pct)} {dd_pct:.0f}%
-│  Phase {phase} Target    :  ${target:>+10,.2f}   │  {bar(max(target_pct,0))} {max(target_pct,0):.0f}%
-├─────────────────────────────────────┤
-│  Open Positions     :     {open_pos:>2}         │
-│  Valid Trading Days :     {valid_days} / {MIN_VALID_DAYS} req  │
-└─────────────────────────────────────┘
++-------------------------------------+
+|  GOAT FUNDED - PHASE {phase} TRACKER      |
++-------------------------------------+
+|  Starting Balance  :  ${STARTING_BALANCE:>10,.2f}   |
+|  Current Equity    :  ${equity:>10,.2f}   |
+|  Today's P/L       :  ${current_day_pl:>+10,.2f}   |
+|  Overall P/L       :  ${current_total_pl:>+10,.2f}   |
++-------------------------------------+
+|  Daily Limit       :  ${-DAILY_LIMIT:>+10,.2f}   |  {bar(daily_pct)} {daily_pct:.0f}%
+|  Max Drawdown      :  ${-(STARTING_BALANCE * MAX_DRAWDOWN_PCT):>+10,.2f}   |  {bar(dd_pct)} {dd_pct:.0f}%
+|  Phase {phase} Target    :  ${target:>+10,.2f}   |  {bar(max(target_pct,0))} {max(target_pct,0):.0f}%
++-------------------------------------+
+|  Open Positions     :    {open_pos:>2}         |
+|  Valid Trading Days :  {valid_days:>2} / {MIN_VALID_DAYS} req   |
++-------------------------------------+
 ```"""
     return dashboard
