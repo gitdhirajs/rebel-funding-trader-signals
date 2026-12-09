@@ -1,0 +1,9 @@
+[Unit]
+Description=Refresh Rebel competition trader paper rankings
+After=network-online.target
+[Service]
+Type=oneshot
+User=ubuntu
+WorkingDirectory=/home/ubuntu/rebel-funding
+ExecStart=/home/ubuntu/rebel-funding/venv/bin/python3 /home/ubuntu/rebel-funding/reliability_runner.py
+UMask=0077

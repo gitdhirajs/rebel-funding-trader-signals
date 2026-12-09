@@ -1,0 +1,124 @@
+"""Read the public data used by the RF leaderboard and its trade tabs."""
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from datetime import datetime
+import json
+import math
+import re
+import requests
+
+BASE_URL = 'https://rf-zone.rebelsfunding.com'
+REQUEST_TIMEOUT = (5, 15)
+
+
+def fetch_leaderboard():
+    """Read the public JSON endpoint used by the redesigned leaderboard."""
+    response = requests.get(BASE_URL + '/api/koncept-leaderboard',
+                            headers={'Accept': 'application/json',
+                                     'Cache-Control': 'no-cache'}, timeout=REQUEST_TIMEOUT)
+    response.raise_for_status()
+    data = response.json()
+    if not isinstance(data, dict):
+        raise ValueError('Leaderboard response is not an object')
+    rows = data.get('leaderboard')
+    if not isinstance(rows, list) or not rows:
+        raise ValueError('Leaderboard has no traders; keeping previous positions')
+    competition = data.get('competition')
+    if not isinstance(competition, dict):
+        raise ValueError('Leaderboard competition is missing')
+    ident = str(competition.get('id', ''))
+    if not ident.isdecimal() or int(ident) <= 0:
+        raise ValueError('Leaderboard competition ID is invalid')
+    try:
+        updated = datetime.strptime(data['lastUpdate'], '%H:%M %d.%m.%Y')
+    except (KeyError, TypeError, ValueError) as exc:
+        raise ValueError('Leaderboard update time is missing or invalid') from exc
+    group = 'Competition-' + updated.strftime('%m/%y')
+    if competition.get('tradeGroupName') != group or any(
+            not isinstance(row, dict) or row.get('group') != group for row in rows):
+        raise ValueError('Leaderboard competition and trader groups disagree')
+    # Keep the shared scanner/ranking contract from the former embedded payload.
+    return dict(data, competId=ident)
+
+
+def parse_leaderboard(html):
+    parts = []
+    for match in re.finditer(r'self\.__next_f\.push\((\[.*?\])\)</script>', html, re.DOTALL):
+        value = json.loads(match.group(1))
+        if len(value) > 1 and isinstance(value[1], str):
+            parts.append(value[1])
+    payload = ''.join(parts)
+    marker = '"traders":'
+    offset = payload.find(marker)
+    if offset < 0:
+        raise ValueError('Leaderboard data is missing; refusing to report an empty scan')
+    data, _ = json.JSONDecoder().raw_decode(payload[offset + len(marker):])
+    if not isinstance(data.get('leaderboard'), list) or not data['leaderboard']:
+        raise ValueError('Leaderboard has no traders')
+    return data
+
+
+def select_top_traders(data, limit=10):
+    traders = []
+    ids = set()
+    for row in data['leaderboard']:
+        ident, name = str(row['id']), row['name']
+        if ident in ids or not ident or not isinstance(name, str) or not name.strip():
+            raise ValueError('Invalid or duplicate leaderboard trader')
+        # Same %Gain formula as the website's leaderboard component.
+        gain = (float(row['profit']) + float(row['upl'])) / 80000 * 100
+        if not math.isfinite(gain):
+            raise ValueError('Invalid leaderboard gain')
+        ids.add(ident)
+        traders.append(dict(row, id=ident, gain_value=gain))
+    ranked = sorted(traders, key=lambda t: t['gain_value'], reverse=True)[:limit]
+    return [dict(row, rank=i, gain=f"{row['gain_value']:.2f}%")
+            for i, row in enumerate(ranked, 1)]
+
+
+def convert_trade(row, closed=False):
+    required = ('orderId', 'symbol', 'type', 'openPrice')
+    if not isinstance(row, dict) or any(row.get(k) is None for k in required):
+        raise ValueError('Incomplete trade response; keeping previous positions')
+    direction = str(row['type']).strip().upper()
+    if not direction.startswith(('BUY', 'SELL')):
+        raise ValueError('Unknown trade direction')
+    return {'Order number': str(row['orderId']), 'Symbol': row['symbol'],
+            'Direction': direction, 'Open price': row['openPrice'],
+            'Opened at': row.get('date') if not closed else None,
+            'Stop loss': row.get('stopLoss', 'N/A'), 'Take profit': row.get('takeProfit', 'N/A'),
+            'Close price': row.get('closePrice', 'N/A'), 'P/L': row.get('clearProfit', 'N/A'),
+            'Status': row.get('status', 'CLOSED') if closed else
+                      ('OPEN' if direction in ('BUY', 'SELL') else 'PENDING')}
+
+
+def fetch_trader(trader):
+    # These are the same read-only POST requests made by the site's trade tabs.
+    with requests.Session() as session:
+        values = []
+        for route, closed in (('history', False), ('closedTrades', True)):
+            response = session.post(BASE_URL + '/api/' + route, json=trader['id'],
+                                    headers={'Accept': 'application/json'}, timeout=REQUEST_TIMEOUT)
+            response.raise_for_status()
+            rows = response.json()
+            if not isinstance(rows, list):
+                raise ValueError(f'{route} returned an error instead of trade data')
+            values.append([convert_trade(row, closed) for row in rows])
+    return dict(trader=trader, current=values[0], closed=values[1])
+
+
+def fetch_top10():
+    data = fetch_leaderboard()
+    selected = select_top_traders(data)
+    results, errors = [], []
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        pending = {pool.submit(fetch_trader, trader): trader for trader in selected}
+        for future in as_completed(pending):
+            trader = pending[future]
+            try:
+                results.append(future.result())
+            except Exception as exc:
+                errors.append({'name': trader['name'], 'rank': trader['rank'],
+                               'error': type(exc).__name__})
+    results.sort(key=lambda item: item['trader']['rank'])
+    return {'selected': selected, 'results': results, 'errors': errors,
+            'source_updated_at': data.get('lastUpdate')}

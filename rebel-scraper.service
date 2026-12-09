@@ -1,0 +1,28 @@
+[Unit]
+Description=Rebel Funding Leaderboard Scraper (runs every 5 min)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=ubuntu
+WorkingDirectory=/home/ubuntu/rebel-funding
+EnvironmentFile=/home/ubuntu/rebel-funding/.env
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/home/ubuntu/rebel-funding/venv/bin/python /home/ubuntu/rebel-funding/live_signals_scraper.py
+Restart=always
+RestartSec=30
+TimeoutStopSec=60
+UMask=0077
+
+# Memory guard — Oracle free tier has limited RAM.
+# If Chromium leaks past 800MB, systemd kills and restarts the service.
+MemoryMax=800M
+
+# Logging goes to journalctl instead of a flat file
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=rebel-scraper
+
+[Install]
+WantedBy=multi-user.target
