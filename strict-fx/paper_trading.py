@@ -115,7 +115,7 @@ def save_ledger(ledger):
 
 
 # Symbols allowed for this account, ranked "safest" -> "moderate" by real
-# per-0.01-lot risk observed in trader_trades/ (see symbol_risk_profile_001lot.csv).
+# per-0.01-lot estimates from the historical trader sample.
 # Crypto (high tier: BTCUSDT/ETHUSDT/XMRUSDT/BNBUSDT/...) and all four metals
 # (XAU/XAG/XPT/XPD - avoid tier, worst single-trade loss $74-$642 at 0.01 lot)
 # are intentionally excluded per account risk tolerance.

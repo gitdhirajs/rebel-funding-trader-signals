@@ -10,9 +10,7 @@ from statistics import quantiles
 import csv
 import re
 
-ROOT = Path(__file__).resolve().parent / "candle_data"
-if not ROOT.exists():
-    ROOT = ROOT.parent.parent / "candle_data"
+ROOT = Path(__file__).resolve().parent / "test_data"
 UTC = timezone.utc
 STEP = timedelta(minutes=15)
 Z = 1.64485362695

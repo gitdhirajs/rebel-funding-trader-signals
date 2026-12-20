@@ -21,3 +21,6 @@ swing_touches/
 m15_feed/
 node_modules/
 !rebel_fx_specs.json
+!test_data/symbol_map.csv
+!test_data/M15/USTEC_v.parquet
+!test_data/M15/EUR_USD.parquet

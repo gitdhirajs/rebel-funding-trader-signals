@@ -1,6 +1,6 @@
 # Strict FX · Oracle alert service
 
-This is the small-instrument profile in use on 20 December 2026 UTC. The service name still contains `top10`. In this profile the eligible list rotates and has no fixed headcount.
+I use this scanner to find FX trades I can review for my $5,000 account. I model each candidate at 0.01 lot and check whether the estimated loss to its reported stop fits $5. The Oracle service still has `top10` in its name, but the number of eligible accounts changes as the leaderboard and prices change.
 
 ## How an alert qualifies
 
@@ -20,7 +20,7 @@ AUDNZD NZDJPY NZDCAD NZDCHF CADJPY CADCHF CHFJPY
 
 ## Check the code offline
 
-Use Python 3.12 in this directory. The tests use synthetic feeds and the repository's existing candle archive for two historical checks.
+Use Python 3.12 in this directory. The tests use synthetic feeds and two small [M15 samples](test_data/) for historical checks. The USTEC sample exercises rejection of an unsupported instrument. It does not expand the 28-pair list.
 
 ```sh
 python -m pip install -r requirements.txt

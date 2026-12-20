@@ -1,76 +1,33 @@
 # Rebel Funding Trader Signals
 
-**Oracle release · 20 December 2026 UTC** · [Strict FX](strict-fx/) is the current small-instrument scanner. Open that folder for the collector, scanner, Discord tracker, tests and systemd files.
+I follow traders on the public RebelsFunding competition leaderboard. I want to see which positions they open, where they put their stops and how those trades close. A trader can rank highly while taking risks that are too large for my $5,000 account, so I use two scanners for different questions.
 
-| Version | Coverage | Alert checks | Deployment |
-| --- | --- | --- | --- |
-| [Strict FX](strict-fx/) | 28 currency pairs across qualifying public accounts | Valid stop, fresh quote, 0.01 lot, estimated loss up to $5 per ticket, maximum age 15 minutes | Active on Oracle with a Windows public feed |
-| [All instruments](all-instruments/) | All symbols returned for the top 10 traders by gain | Reports broad activity, including tickets outside the strict budget | Separate research version based on the earlier Oracle scanner |
+| What I want to know | Scanner | What it covers |
+| --- | --- | --- |
+| Which trades fit my small-account rules? | **[Strict FX](strict-fx/)** | The 28 currency pairs I monitor for Discord alerts. This is the version I run on Oracle. |
+| What are the leading traders doing across markets? | [All instruments](all-instruments/) | FX, gold, indices, crypto, oil and other symbols traded by the top 10 accounts by gain. I keep this version for separate research. |
 
-Both published folders are read-only alert services. Run them from separate working directories with separate Discord destinations. The strict screen estimates each ticket individually. It cannot enforce account-wide exposure, daily drawdown or actual execution prices.
+## How I use Strict FX
 
-For the strict service, use `!timing` for freshness, `!rank rules` for membership and `!open` for watched tickets. A missing signal can mean the public source is delayed or a risk check failed.
+I start with visible accounts showing positive overall gain. Each needs a completed FX trade this competition month with a reported stop that fits my risk budget. The Windows collector rotates through these accounts roughly every five minutes. Oracle checks the data and sends qualifying alerts to Discord.
 
-## Earlier code at the repository root
+For each new ticket, I check the following rules.
 
-The original code, research data, optional trading bridge and GitHub workflows remain available for compatibility. The historical setup below applies to those root files. Use the linked profile directories above for this release.
+- The pair must be on the [FX list](strict-fx/README.md), with a valid stop and a fresh quote.
+- At **0.01 lot**, estimated loss to the stop must stay within **$5 per ticket** including modeled costs. Reference quotes must come in below $5.
+- The position must be at most **15 minutes old** and opened after the account qualified. Duplicate exposure on the same pair is filtered out.
 
-## Main components
+I use `!timing` to check how fresh the feed is, `!rank rules` to review the selection criteria and `!open` to follow previously alerted tickets. The tracker looks for evidence of a close before reporting an outcome.
 
-| Component | Responsibility |
-|---|---|
-| rebel_feed.py | Fetches and validates leaderboard, open-position, history, and closure data. |
-| live_signals_scraper_top10.py | Runs the earlier direct-feed top-10 scan. |
-| trade_tracker_bot.py | Tracks owner positions and delivers reports. |
-| discord_messages.py | Formats signal, position, and closure messages. |
-| gemini_tracker.py | Reads MT5 screenshots and natural-language trade updates. |
-| report_store.py | Stores report jobs safely until delivery succeeds. |
-| signal_mentions.py | Prevents duplicate Discord mentions. |
-| reliability_runner.py and trader_reliability.py | Measure trader signal reliability. |
-| paper_trading.py | Simulates account rules without placing broker orders. |
-| mt4_bridge.py and RebelGOAT_Bridge.mq4 | Optional terminal command and account-state bridge. |
-| analyze.py and filtered_analysis.py | Analyze historical trader data. |
+**I review every decision manually.** Neither scanner places orders. The $5 estimate applies to one ticket. It cannot enforce my account-wide daily loss limit or prevent losses from gaps, slippage or several correlated trades.
 
-## Setup
+## Run the checks
 
-Use Python 3.12. Install the research and scanner dependencies with:
+Use Python 3.12. Start in either [strict-fx](strict-fx/) or [all-instruments](all-instruments/) and run the tests in that folder. Each profile has its own dependencies, setup guide and queue.
 
-~~~bash
-pip install -r requirements.txt
-~~~
+```sh
+python -m pip install -r requirements.txt
+python -m pytest -q
+```
 
-For the Discord tracker, also install the OCR and image dependencies:
-
-~~~bash
-pip install discord.py requests Pillow pytesseract
-~~~
-
-Set credentials through environment variables. Never commit .env files, bot
-tokens, webhooks, or saved trading state.
-
-## Useful commands
-
-Run the focused regression suite:
-
-~~~bash
-python -m unittest test_fast_feed test_message_cards test_scanner_messages test_trade_tracker test_completed_reports test_gemini_tracker -q
-~~~
-
-Inspect the Oracle service using its historical unit name.
-
-~~~bash
-systemctl status rebel-scraper-top10.service
-journalctl -u rebel-scraper-top10.service
-~~~
-
-## Data directories
-
-- trader_trades/ — historical trader workbooks.
-- candle_data/ — OHLCV candles for research.
-- summary*.csv — aggregated analysis outputs.
-- trading_journal* — journal exports and reports.
-
-## Safety
-
-Paper trading is the default research path. Review risk limits, credentials, and
-the target terminal before enabling any execution bridge.
+The Oracle service runs independently of GitHub. Keep credentials, account records and deployment state private.

@@ -1,8 +1,0 @@
-[Unit]
-Description=Refresh Rebel paper rankings every five minutes
-[Timer]
-OnBootSec=30
-OnUnitActiveSec=5min
-AccuracySec=5s
-[Install]
-WantedBy=timers.target

@@ -1,6 +1,6 @@
 # All instruments · research scanner
 
-This version follows the top 10 visible traders by leaderboard gain and includes every actual instrument in their open and pending trades. The top 10 limit applies to traders. Symbols can include metals, crypto, indices, oil and FX.
+I use this version to see how the top 10 public traders by gain spread their open and pending trades across markets. For example, I can see whether several traders are buying gold while others are selling an index. I also track confirmed closures to review how those positions ended. The scanner includes every reported instrument, even when it would fall outside my small-account rules.
 
 The core scanner, ranking, Discord tracker and chart code are based on the 16 December Oracle copy saved before the FX switch. The reader uses the current public leaderboard format and per-trader viewing grants. The historical risk annotations use stored reference assumptions. They do not enforce the [strict FX](../strict-fx/) $5 ticket limit.
 

@@ -1,73 +1,27 @@
-```
-# Logs and temp files
-*.log
-*.tmp
-*.swp
-
-# Environment
+# Local configuration, virtual environments and runtime state
 .env
-.env.local
 .env.*
-
-# Editors
-.vscode/
-.idea/
-
-# Dependencies
-node_modules/
+!.env.example
+.hook
+.secrets*
 .venv/
 venv/
 __pycache__/
-.mypy_cache/
 .pytest_cache/
-.julia/
-zig*/
-julia-*/
-
-# Build artifacts
-dist/
-build/
-target/
-*.pyc
-*.class
-*.o
-*.obj
-*.exe
-*.dll
-*.so
-*.a
-*.out
-
-# Coverage
-coverage/
-htmlcov/
-.coverage
-
-# Compressed files
+.mypy_cache/
+*.py[cod]
+*.log
+*.tmp
+*.sqlite*
+*.db
+report_queue/
+m15_feed/
+trader_trades/
+candle_data/
+*.xlsx
 *.zip
-*.gz
 *.tar
-*.tgz
-*.bz2
-*.xz
-*.7z
-*.rar
-*.zst
-*.lz4
-*.lzh
-*.cab
-*.arj
-*.rpm
-*.deb
-*.Z
-*.lz
-*.lzo
-*.tar.gz
-*.tar.bz2
-*.tar.xz
-*.tar.zst
-
-# System files
+*.gz
 .DS_Store
-Thumbs.db
-```
+.vscode/
+.idea/
