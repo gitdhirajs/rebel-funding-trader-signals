@@ -21,7 +21,9 @@ I use `!timing` to check how fresh the feed is, `!rank rules` to review the sele
 
 **I review every decision manually.** Neither scanner places orders. The $5 estimate applies to one ticket. It cannot enforce my account-wide daily loss limit or prevent losses from gaps, slippage or several correlated trades.
 
-## Run the checks
+## Recovery and testing
+
+I keep a [recovery checklist](RECOVERY.md) for rebuilding the Oracle services, reconnecting Windows and verifying alert history after a move.
 
 Use Python 3.12. Start in either [strict-fx](strict-fx/) or [all-instruments](all-instruments/) and run the tests in that folder. Each profile has its own dependencies, setup guide and queue.
 

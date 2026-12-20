@@ -25,3 +25,5 @@ candle_data/
 .DS_Store
 .vscode/
 .idea/
+*.dpapi
+*.sha256
