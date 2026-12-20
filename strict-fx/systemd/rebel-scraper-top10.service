@@ -1,0 +1,15 @@
+[Unit]
+Description=Rebel Funding Top 10 Signals Scraper (5 minutes)
+After=network.target
+Conflicts=rebel-scraper.service
+
+[Service]
+User=ubuntu
+WorkingDirectory=/home/ubuntu/rebel-funding
+EnvironmentFile=/home/ubuntu/rebel-funding/.env
+ExecStart=/home/ubuntu/rebel-funding/venv/bin/python3 -u live_signals_scraper_top10.py
+Restart=always
+RestartSec=10
+Environment=PYTHONUNBUFFERED=1
+[Install]
+WantedBy=multi-user.target

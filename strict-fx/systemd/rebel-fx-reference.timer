@@ -1,0 +1,11 @@
+[Unit]
+Description=Refresh Rebel FX references each minute
+
+[Timer]
+OnCalendar=*-*-* *:*:40 UTC
+AccuracySec=1s
+Persistent=true
+Unit=rebel-fx-reference.service
+
+[Install]
+WantedBy=timers.target

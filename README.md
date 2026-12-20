@@ -1,40 +1,26 @@
 # Rebel Funding Trader Signals
 
-Oracle Cloud services for monitoring Rebel Funding traders, tracking matching MT5
-positions, and sending concise Discord reports.
+**Oracle release · 20 December 2026 UTC** · [Strict FX](strict-fx/) is the current small-instrument scanner. Open that folder for the collector, scanner, Discord tracker, tests and systemd files.
 
-## What it does
+| Version | Coverage | Alert checks | Deployment |
+| --- | --- | --- | --- |
+| [Strict FX](strict-fx/) | 28 currency pairs across qualifying public accounts | Valid stop, fresh quote, 0.01 lot, estimated loss up to $5 per ticket, maximum age 15 minutes | Active on Oracle with a Windows public feed |
+| [All instruments](all-instruments/) | All symbols returned for the top 10 traders by gain | Reports broad activity, including tickets outside the strict budget | Separate research version based on the earlier Oracle scanner |
 
-- Reads the live Rebel Funding leaderboard and checks the current top 10 traders.
-- Detects new orders, pending-to-open changes, and confirmed closures.
-- Tracks the owner's positions and matches them with master traders.
-- Sends formatted Discord reports with entries, stops, targets, status, and risk.
-- Keeps a paper-trading simulator and an optional MT4/MT5 bridge for testing.
-- Includes historical trade, candle, and news data for strategy research.
+Both published folders are read-only alert services. Run them from separate working directories with separate Discord destinations. The strict screen estimates each ticket individually. It cannot enforce account-wide exposure, daily drawdown or actual execution prices.
 
-The production flow is:
+For the strict service, use `!timing` for freshness, `!rank rules` for membership and `!open` for watched tickets. A missing signal can mean the public source is delayed or a risk check failed.
 
-Rebel Funding feed → top-10 scanner → report queue → Discord tracker → report
+## Earlier code at the repository root
 
-The scanner and optional execution bridge are separate. The scanner does not place
-broker orders unless the bridge is explicitly enabled.
-
-## Production deployment
-
-The active Oracle service is rebel-scraper-top10.service, running
-live_signals_scraper_top10.py. It scans every five minutes without overlapping
-runs and preserves saved positions when a source request fails. The legacy
-Playwright scanner, live_signals_scraper.py, remains available as a rollback path.
-
-The live project directory is /home/ubuntu/rebel-funding. Runtime state, report
-queues, credentials, and service files stay on the server and are not committed.
+The original code, research data, optional trading bridge and GitHub workflows remain available for compatibility. The historical setup below applies to those root files. Use the linked profile directories above for this release.
 
 ## Main components
 
 | Component | Responsibility |
 |---|---|
 | rebel_feed.py | Fetches and validates leaderboard, open-position, history, and closure data. |
-| live_signals_scraper_top10.py | Runs the active direct-feed top-10 scan. |
+| live_signals_scraper_top10.py | Runs the earlier direct-feed top-10 scan. |
 | trade_tracker_bot.py | Tracks owner positions and delivers reports. |
 | discord_messages.py | Formats signal, position, and closure messages. |
 | gemini_tracker.py | Reads MT5 screenshots and natural-language trade updates. |
@@ -70,7 +56,7 @@ Run the focused regression suite:
 python -m unittest test_fast_feed test_message_cards test_scanner_messages test_trade_tracker test_completed_reports test_gemini_tracker -q
 ~~~
 
-Inspect the production scanner on Oracle:
+Inspect the Oracle service using its historical unit name.
 
 ~~~bash
 systemctl status rebel-scraper-top10.service

@@ -1,0 +1,18 @@
+[Unit]
+Description=Rebel FX price references for the 0.01 lot research check
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=ubuntu
+WorkingDirectory=/home/ubuntu/rebel-funding
+Environment=PYTHONDONTWRITEBYTECODE=1
+ExecStart=/home/ubuntu/bot_env/bin/python3 -u /home/ubuntu/rebel-funding/rebel_fx_reference.py
+UMask=0077
+TimeoutStartSec=25
+Nice=10
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths=/home/ubuntu/.config

@@ -1,0 +1,11 @@
+[Unit]
+Description=Refresh M15 references each quarter-hour and retry missing pairs
+
+[Timer]
+OnCalendar=*-*-* *:00/3:40 UTC
+AccuracySec=1s
+Persistent=true
+Unit=rebel-m15.service
+
+[Install]
+WantedBy=timers.target

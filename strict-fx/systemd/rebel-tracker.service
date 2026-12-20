@@ -1,0 +1,22 @@
+[Unit]
+Description=Rebel Funding Discord report tracker
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+EnvironmentFile=/home/ubuntu/rebel-funding/.env
+Type=simple
+User=ubuntu
+WorkingDirectory=/home/ubuntu/rebel-funding
+ExecStart=/bin/bash /home/ubuntu/rebel-funding/start_tracker.sh --foreground
+Restart=always
+RestartSec=10
+WatchdogSec=180
+WatchdogSignal=SIGTERM
+NotifyAccess=main
+TimeoutStopSec=20
+StandardOutput=append:/home/ubuntu/rebel-funding/bot_tracker4.log
+StandardError=inherit
+
+[Install]
+WantedBy=multi-user.target

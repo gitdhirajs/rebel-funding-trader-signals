@@ -1,0 +1,257 @@
+{
+  "source": "FundingPips saved M15, broker clock 2025-12-15 20:45 through 2026-12-15 20:45 exclusive",
+  "instruments": {
+    "AUDCAD": {
+      "point": 1e-05,
+      "trade_contract_size": 100000.0,
+      "volume_min": 0.01,
+      "volume_step": 0.01,
+      "currency_profit": "CAD",
+      "p99_points": 84,
+      "observations": 24866
+    },
+    "AUDCHF": {
+      "point": 1e-05,
+      "trade_contract_size": 100000.0,
+      "volume_min": 0.01,
+      "volume_step": 0.01,
+      "currency_profit": "CHF",
+      "p99_points": 93,
+      "observations": 24866
+    },
+    "AUDJPY": {
+      "point": 0.001,
+      "trade_contract_size": 100000.0,
+      "volume_min": 0.01,
+      "volume_step": 0.01,
+      "currency_profit": "JPY",
+      "p99_points": 95,
+      "observations": 24865
+    },
+    "AUDNZD": {
+      "point": 1e-05,
+      "trade_contract_size": 100000.0,
+      "volume_min": 0.01,
+      "volume_step": 0.01,
+      "currency_profit": "NZD",
+      "p99_points": 152,
+      "observations": 24866
+    },
+    "AUDUSD": {
+      "point": 1e-05,
+      "trade_contract_size": 100000.0,
+      "volume_min": 0.01,
+      "volume_step": 0.01,
+      "currency_profit": "USD",
+      "p99_points": 30,
+      "observations": 24866
+    },
+    "CADCHF": {
+      "point": 1e-05,
+      "trade_contract_size": 100000.0,
+      "volume_min": 0.01,
+      "volume_step": 0.01,
+      "currency_profit": "CHF",
+      "p99_points": 89,
+      "observations": 24866
+    },
+    "CADJPY": {
+      "point": 0.001,
+      "trade_contract_size": 100000.0,
+      "volume_min": 0.01,
+      "volume_step": 0.01,
+      "currency_profit": "JPY",
+      "p99_points": 96,
+      "observations": 24866
+    },
+    "CHFJPY": {
+      "point": 0.001,
+      "trade_contract_size": 100000.0,
+      "volume_min": 0.01,
+      "volume_step": 0.01,
+      "currency_profit": "JPY",
+      "p99_points": 274,
+      "observations": 24866
+    },
+    "EURAUD": {
+      "point": 1e-05,
+      "trade_contract_size": 100000.0,
+      "volume_min": 0.01,
+      "volume_step": 0.01,
+      "currency_profit": "AUD",
+      "p99_points": 119,
+      "observations": 24866
+    },
+    "EURCAD": {
+      "point": 1e-05,
+      "trade_contract_size": 100000.0,
+      "volume_min": 0.01,
+      "volume_step": 0.01,
+      "currency_profit": "CAD",
+      "p99_points": 116,
+      "observations": 24866
+    },
+    "EURCHF": {
+      "point": 1e-05,
+      "trade_contract_size": 100000.0,
+      "volume_min": 0.01,
+      "volume_step": 0.01,
+      "currency_profit": "CHF",
+      "p99_points": 93,
+      "observations": 24866
+    },
+    "EURGBP": {
+      "point": 1e-05,
+      "trade_contract_size": 100000.0,
+      "volume_min": 0.01,
+      "volume_step": 0.01,
+      "currency_profit": "GBP",
+      "p99_points": 45,
+      "observations": 24866
+    },
+    "EURJPY": {
+      "point": 0.001,
+      "trade_contract_size": 100000.0,
+      "volume_min": 0.01,
+      "volume_step": 0.01,
+      "currency_profit": "JPY",
+      "p99_points": 98,
+      "observations": 24866
+    },
+    "EURNZD": {
+      "point": 1e-05,
+      "trade_contract_size": 100000.0,
+      "volume_min": 0.01,
+      "volume_step": 0.01,
+      "currency_profit": "NZD",
+      "p99_points": 214,
+      "observations": 24866
+    },
+    "EURUSD": {
+      "point": 1e-05,
+      "trade_contract_size": 100000.0,
+      "volume_min": 0.01,
+      "volume_step": 0.01,
+      "currency_profit": "USD",
+      "p99_points": 25,
+      "observations": 24866
+    },
+    "GBPAUD": {
+      "point": 1e-05,
+      "trade_contract_size": 100000.0,
+      "volume_min": 0.01,
+      "volume_step": 0.01,
+      "currency_profit": "AUD",
+      "p99_points": 174,
+      "observations": 24866
+    },
+    "GBPCAD": {
+      "point": 1e-05,
+      "trade_contract_size": 100000.0,
+      "volume_min": 0.01,
+      "volume_step": 0.01,
+      "currency_profit": "CAD",
+      "p99_points": 159,
+      "observations": 24866
+    },
+    "GBPCHF": {
+      "point": 1e-05,
+      "trade_contract_size": 100000.0,
+      "volume_min": 0.01,
+      "volume_step": 0.01,
+      "currency_profit": "CHF",
+      "p99_points": 168,
+      "observations": 24866
+    },
+    "GBPJPY": {
+      "point": 0.001,
+      "trade_contract_size": 100000.0,
+      "volume_min": 0.01,
+      "volume_step": 0.01,
+      "currency_profit": "JPY",
+      "p99_points": 176,
+      "observations": 24866
+    },
+    "GBPNZD": {
+      "point": 1e-05,
+      "trade_contract_size": 100000.0,
+      "volume_min": 0.01,
+      "volume_step": 0.01,
+      "currency_profit": "NZD",
+      "p99_points": 303,
+      "observations": 24866
+    },
+    "GBPUSD": {
+      "point": 1e-05,
+      "trade_contract_size": 100000.0,
+      "volume_min": 0.01,
+      "volume_step": 0.01,
+      "currency_profit": "USD",
+      "p99_points": 54,
+      "observations": 24866
+    },
+    "NZDCAD": {
+      "point": 1e-05,
+      "trade_contract_size": 100000.0,
+      "volume_min": 0.01,
+      "volume_step": 0.01,
+      "currency_profit": "CAD",
+      "p99_points": 97,
+      "observations": 24866
+    },
+    "NZDCHF": {
+      "point": 1e-05,
+      "trade_contract_size": 100000.0,
+      "volume_min": 0.01,
+      "volume_step": 0.01,
+      "currency_profit": "CHF",
+      "p99_points": 106,
+      "observations": 24866
+    },
+    "NZDJPY": {
+      "point": 0.001,
+      "trade_contract_size": 100000.0,
+      "volume_min": 0.01,
+      "volume_step": 0.01,
+      "currency_profit": "JPY",
+      "p99_points": 104,
+      "observations": 24865
+    },
+    "NZDUSD": {
+      "point": 1e-05,
+      "trade_contract_size": 100000.0,
+      "volume_min": 0.01,
+      "volume_step": 0.01,
+      "currency_profit": "USD",
+      "p99_points": 42,
+      "observations": 24865
+    },
+    "USDCAD": {
+      "point": 1e-05,
+      "trade_contract_size": 100000.0,
+      "volume_min": 0.01,
+      "volume_step": 0.01,
+      "currency_profit": "CAD",
+      "p99_points": 40,
+      "observations": 24866
+    },
+    "USDCHF": {
+      "point": 1e-05,
+      "trade_contract_size": 100000.0,
+      "volume_min": 0.01,
+      "volume_step": 0.01,
+      "currency_profit": "CHF",
+      "p99_points": 80,
+      "observations": 24866
+    },
+    "USDJPY": {
+      "point": 0.001,
+      "trade_contract_size": 100000.0,
+      "volume_min": 0.01,
+      "volume_step": 0.01,
+      "currency_profit": "JPY",
+      "p99_points": 62,
+      "observations": 24866
+    }
+  }
+}

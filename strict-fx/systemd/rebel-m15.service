@@ -1,0 +1,19 @@
+[Unit]
+Description=Rebel M15 FX reference collection for research alerts
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=ubuntu
+WorkingDirectory=/home/ubuntu/rebel-funding
+Environment=REBEL_M15_ROOT=/home/ubuntu/.local/share/rebel-m15
+Environment=PYTHONDONTWRITEBYTECODE=1
+ExecStart=/home/ubuntu/bot_env/bin/python3 -u /home/ubuntu/rebel-funding/rebel_m15_live.py
+UMask=0077
+TimeoutStartSec=140
+Nice=10
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths=/home/ubuntu/.local/share/rebel-m15

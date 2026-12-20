@@ -1,0 +1,22 @@
+# Only source, public configuration and documentation belong here.
+*
+!*/
+!*.py
+!*.md
+!*.sh
+!*.conf
+!*.service
+!*.timer
+!*.example
+!requirements.txt
+!.gitignore
+!.gitattributes
+!*.sha256
+.venv/
+venv/
+__pycache__/
+.pytest_cache/
+report_queue/
+swing_touches/
+m15_feed/
+node_modules/
